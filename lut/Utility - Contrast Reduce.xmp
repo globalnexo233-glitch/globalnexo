@@ -1,0 +1,19 @@
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Adobe XMP Core 5.6-c140 79.160451, 2017/05/06-01:08:21">
+   <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+      <rdf:Description rdf:about=""
+            xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+            xmlns:xmp="http://ns.adobe.com/xap/1.0/">
+         <crs:Version>15.0</crs:Version>
+         <crs:ProcessVersion>11.0</crs:ProcessVersion>
+         <crs:WhiteBalance>As Shot</crs:WhiteBalance>
+         <crs:Contrast>-25</crs:Contrast>
+         <crs:Blacks>+15</crs:Blacks>
+         <crs:Whites>-10</crs:Whites>
+         <crs:Clarity>-15</crs:Clarity>
+         <crs:Shadows>+20</crs:Shadows>
+         <crs:Highlights>-15</crs:Highlights>
+         <xmp:CreatorTool>Adobe Lightroom Classic 13.0</xmp:CreatorTool>
+         <xmp:Label>Utility</xmp:Label>
+      </rdf:Description>
+   </rdf:RDF>
+</x:xmpmeta>

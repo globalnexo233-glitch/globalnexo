@@ -1,0 +1,306 @@
+// ==UserScript==
+// @name         BUSCAS - SANJI Bit Update V2
+// @version      2.0
+// @description  Coleta com todas as unidades selecionadas, mediante tempo limite para cada busca
+// @author       sanji
+// @include https://pt*.tribalwars.com.pt/*mode=scavenge*
+// @grant GM_setValue
+// @grant GM_getValue
+// @grant GM_listValues
+// @grant GM_deleteValue
+// @grant GM_addStyle
+// @grant GM_xmlhttpRequest
+// ==/UserScript==
+
+// ALTERAR AQUI O TEMPO DE MUDANÇA DE ALDEIA E/OU TEMPO LIMITE DE CADA BUSCA
+var tempo = 40000; // Tempo em milissegundos para mudar de aldeia em aldeia, recomendo entre 35 e 40 segundos (dá tempo para o script selecionar todas as buscas de cada aldeia)
+var limittemp = '03:30:00'; // Tempo máximo em HH:MM:SS permitido para cada busca - este script otimiza as buscas que dão mais recursos, mas se tiverem unidades suficientes coloca o mesmo horário limite em todas
+
+// ESCOLHER AQUI AS UNIDADES QUE QUEREM UTILIZAR, ACHO QUE É MINIMAMENTE INTUITIVO
+
+var usalanca = 1; // 0 não usa lança e 1 usa lança
+var usaespada = 1; // 0 não usa espadachim e 1 usa espadachim
+var usapesada = 1; // 0 não usa CP e 1 usa CP
+var usaviking = 1; // 0 não usa viking e 1 usa viking
+var usaleve = 0; // 0 não usa CL e 1 usa CL
+
+// Para mundos com arqueiros
+var usaarqueiro = 1; // 0 não usa arqueiro e 1 usa arqueiro
+var usaarqcavalo = 1; // 0 não usa arqueiro a cavalo e 1 usa arqueiro a cavalo
+
+
+// DAQUI PARA BAIXO É SÓ CÓDIGO, NÃO PRECISAM DE ALTERAR NADA - APENAS AS VARIÁVEIS ACIMA DEVEM SER SUJEITAS A ALTERAÇÕES VOSSAS
+
+(function() {
+    'use strict';
+    var turbinatorTW = TribalWars.getGameData();
+    var tag = turbinatorTW.world + '_' + turbinatorTW.player.name + '_' + turbinatorTW.screen + '_' + turbinatorTW.mode;
+    var tIni = Date.now();
+    var nLoop = 5;
+    var recs = [["25", "30", "25"],["250", "300", "250"],["1000", "1200", "1000"],["10000", "12000", "10000"]];
+    unsafeWindow.window.name = tag;
+
+    if (unsafeWindow.window.name === tag) {
+        iniciar();
+        loop(nLoop);
+        recarregar(60);
+    }
+
+    function iniciar() {
+        var btns = buscarObjeto("a.btn.btn-default.free_send_button:not(.btn-disabled)");
+        if (btns !== undefined) {
+
+            if ($("#scavenge_screen > div.scavenge-screen-main-widget > div.options-container > div:nth-child("+(btns.length+1)+") > div.status-specific > div > div.action-container > a.btn.btn-default").hasClass("unlock-button")) {
+                unlock(btns.length);
+            }
+        }
+        console.log(btns);
+        logica();
+    }
+
+    function aleatorio(menor, maior) {
+        var intervalo = Math.round(maior - menor);
+        return Math.floor(Math.random() * intervalo) + menor + Timing.offset_to_server;
+    }
+    //Loop no inicar a cada X segundos. nLoop = 0 para o loop
+    function loop(segundos) {
+        var timer = setInterval(function() {
+            if (nLoop === 0) {
+                clearInterval(timer);
+            } else {
+                setTimeout(function() {
+                    iniciar();
+                }, aleatorio(segundos * 1000 * 0.01, segundos * 1000 * 0.10));
+            }
+        }, segundos * 1000);
+    }
+    //Recarrega a pagina a cada X minutos
+    function recarregar(minutos) {
+        setInterval(function() {
+            setTimeout(function() {
+                window.location.reload();
+            }, aleatorio(minutos * 60000 * 0.01, minutos * 60000 * 0.10));
+        }, minutos * 60000);
+    }
+    //Buscar e Validar Objeto
+    function buscarObjeto(sObj) {
+        var objeto = document.querySelectorAll(sObj);
+        if (objeto !== undefined && objeto[0] !== undefined) {
+            return objeto;
+        } else {
+            return undefined;
+        }
+    }
+
+    function retornarInteiro(txt, divisor) {
+        var retInt = 0;
+        var valor = parseInt(txt.replace('(', '').replace(')', ''));
+        if (valor > 0 && divisor > 0) {
+            retInt = Math.trunc(valor / divisor);
+        }
+        return retInt;
+    }
+
+    function selecionarTropas(divisor) {
+        if (divisor > 0) {
+
+            if (usalanca == 1) {
+                var nrLanca = $("a.units-entry-all[data-unit='spear']")[0];
+            }
+
+            if (usaespada == 1) {
+                var nrEspada = $("a.units-entry-all[data-unit='sword']")[0];
+            }
+
+            if (usapesada == 1) {
+                var nrPesada = $("a.units-entry-all[data-unit='heavy']")[0];
+            }
+
+            if (usaviking == 1) {
+                var nrMachado = $("a.units-entry-all[data-unit='axe']")[0];
+            }
+
+            if (usaleve == 1) {
+                var nrLeve = $("a.units-entry-all[data-unit='light']")[0];
+            }
+
+            if (usaarqueiro == 1) {
+                var nrArco = $("a.units-entry-all[data-unit='archer']")[0];
+            }
+
+            if (usaarqcavalo == 1) {
+                var nrArqCavalo = $("a.units-entry-all[data-unit='marcher']")[0];
+            }
+
+            if (divisor == 1) {
+
+                if (usalanca == 1) {
+                    nrLanca.click();
+                }
+
+                if (usaespada == 1) {
+                    nrEspada.click();
+                }
+
+                if (usapesada == 1) {
+                    nrPesada.click();
+                }
+
+                if (usaviking == 1) {
+                    nrMachado.click();
+                }
+
+                if (usaleve == 1) {
+                    nrLeve.click();
+                }
+
+                if (nrArco != undefined) {
+
+                    if (usaarqueiro == 1) {
+                        nrArco.click();
+                    }
+
+                    if (usaarqcavalo == 1) {
+                        nrArqCavalo.click();
+                    }
+                }
+            } else {
+                if (usaleve == 1) {
+                    var leve = document.getElementsByName("light")[0];
+                    leve.value = retornarInteiro($("a.units-entry-all[data-unit='light']")[0].innerText, divisor);
+                    leve.dispatchEvent(new KeyboardEvent('keyup', {
+                        'key': '0'
+                    }));
+                }
+                if (usapesada == 1) {
+                    var pesada = document.getElementsByName("heavy")[0];
+                    pesada.value = retornarInteiro($("a.units-entry-all[data-unit='heavy']")[0].innerText, divisor);
+                    pesada.dispatchEvent(new KeyboardEvent('keyup', {
+                        'key': '0'
+                    }));
+                }
+                if (usalanca == 1) {
+                    var lanca = document.getElementsByName("spear")[0];
+                    lanca.value = retornarInteiro($("a.units-entry-all[data-unit='spear']")[0].innerText, divisor);
+                    lanca.dispatchEvent(new KeyboardEvent('keyup', {
+                        'key': '0'
+                    }));
+                }
+                if (usaespada == 1) {
+                    var espada = document.getElementsByName("sword")[0];
+                    espada.value = retornarInteiro($("a.units-entry-all[data-unit='sword']")[0].innerText, divisor);
+                    espada.dispatchEvent(new KeyboardEvent('keyup', {
+                        'key': '0'
+                    }));
+                }
+
+                if (usaviking == 1) {
+                    var machado = document.getElementsByName("axe")[0];
+                    machado.value = retornarInteiro($("a.units-entry-all[data-unit='axe']")[0].innerText, divisor);
+                    machado.dispatchEvent(new KeyboardEvent('keyup', {
+                        'key': '0'
+                    }));
+                }
+
+                if (nrArco != undefined) {
+                    if (usaarqueiro == 1) {
+                        var arco = document.getElementsByName("archer")[0];
+                        arco.value = retornarInteiro($("a.units-entry-all[data-unit='archer']")[0].innerText, divisor);
+                        arco.dispatchEvent(new KeyboardEvent('keyup', {
+                            'key': '0'
+                        }));
+                    }
+
+                    if (usaarqcavalo == 1) {
+                        var arcoCavalo = document.getElementsByName("marcher")[0];
+                        arcoCavalo.value = retornarInteiro($("a.units-entry-all[data-unit='marcher']")[0].innerText, divisor);
+                        arcoCavalo.dispatchEvent(new KeyboardEvent('keyup', {
+                            'key': '0'
+                        }));
+                    }
+
+                }
+            }
+            var temposelect = $('.duration').last().html();
+
+            var busca = ":";
+            var strbusca = eval('/' + busca + '/g');
+            var texto = temposelect.replace(strbusca, '');
+            var texto2 = limittemp.replace(strbusca, '');
+
+            if (parseInt(texto) > parseInt(texto2)) {
+                divisor = divisor + 0.4;
+                selecionarTropas(divisor);
+            } else {
+                divisor = 1;
+            }
+        }
+    }
+
+    function timeOver() {
+        var tempo = document.getElementsByClassName('return-countdown');
+        var lRecarregar = false;
+        for (var i = 0; i < 4; i++) {
+            if (tempo[i] !== undefined && parseInt(tempo[i].innerText.split(":")[1]) < 1) {
+                lRecarregar = true;
+            }
+        }
+        if (lRecarregar) {
+            recarregar(2);
+        }
+    }
+
+    function btnsDisponiveis(objeto) {
+        var objRet = {};
+        var cont = 0;
+        for (var i = 0; i < 4; i++) {
+            if (objeto[i] !== undefined) {
+                cont = cont + 1;
+                objRet.btn = objeto[i];
+            }
+        }
+        objRet.cont = cont;
+        return objRet;
+    }
+
+    function logica() {
+        var btns = buscarObjeto("a.btn.btn-default.free_send_button:not(.btn-disabled)");
+        if (btns !== undefined) {
+            var disp = btnsDisponiveis(btns);
+            if (disp.cont > 0) {
+                selecionarTropas(disp.cont);
+                setTimeout(function() {
+                    disp.btn.click();
+                }, aleatorio(700, 1500));
+            }
+        }
+        timeOver();
+    }
+    var altAldTempo = aleatorio(40000, 45000);
+
+    function Aleatorio(superior, inferior) {
+        numPosibilidades = superior - inferior;
+        aleat = Math.random() * numPosibilidades;
+        return Math.round(parseInt(inferior) + aleat);
+    }
+
+    function unlock(i){
+        var wood = parseInt($("#wood").text());
+        var stone = parseInt($("#stone").text());
+        var iron = parseInt($("#iron").text());
+        if(wood > recs[i][0] && stone > recs[i][1] && iron > recs[i][2]) {
+            $("#scavenge_screen > div > div.options-container > div:nth-child("+(i+1)+") > div.status-specific > div > div.action-container > a").click();
+            $("#popup_box_unlock-option-"+(i+1)+" > div > div > a").click();
+        }
+        return;
+    }
+
+
+    function altAldeia() {
+        $('.arrowRight').click();
+        $('.groupRight').click();
+
+    }
+    setInterval(altAldeia, altAldTempo);
+
+})();

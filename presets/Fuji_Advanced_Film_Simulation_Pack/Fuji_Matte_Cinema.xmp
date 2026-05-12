@@ -1,0 +1,22 @@
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
+   crs:Version="15.0"
+   crs:ProcessVersion="11.0"
+   crs:WhiteBalance="Custom"
+   crs:Temperature="-2"
+   crs:Contrast2012="-15"
+   crs:Highlights2012="-35"
+   crs:Shadows2012="35"
+   crs:Whites2012="-25"
+   crs:Blacks2012="10"
+   crs:Texture="-10"
+   crs:Clarity2012="-10"
+   crs:Vibrance="-20"
+   crs:Saturation="-20"
+   crs:GrainAmount="34"
+   crs:GrainSize="34"
+   crs:GrainFrequency="66">
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
